@@ -1,0 +1,76 @@
+version: "3.9"
+
+services:
+  # ── SOC Vocabulary Engine API ──────────────────────────────
+  vocab-engine:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: soc-vocab-engine
+    ports:
+      - "8600:8600"
+      - "9600:9600"
+    environment:
+      - SOC_VOCAB_ENGINE__LOG_LEVEL=INFO
+      - SOC_VOCAB_ENGINE__DATA_DIR=/app/data
+      - SOC_VOCAB_ENGINE__REDIS_URL=redis://redis:6379/0
+    volumes:
+      - vocab-data:/app/data
+      - vocab-logs:/app/logs
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8600/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"
+          memory: 8G
+        reservations:
+          cpus: "1.0"
+          memory: 2G
+
+  # ── Redis Cache ────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: soc-vocab-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --maxmemory 512mb --maxmemory-policy allkeys-lru --appendonly yes
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # ── Prometheus Metrics ─────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: soc-vocab-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./configs/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      - vocab-engine
+    restart: unless-stopped
+
+volumes:
+  vocab-data:
+    driver: local
+  vocab-logs:
+    driver: local
+  redis-data:
+    driver: local
+  prometheus-data:
+    driver: local

@@ -1,0 +1,212 @@
+# SOC Vocabulary Engine - Enterprise Configuration
+# ================================================
+
+engine:
+  name: "SOC Vocabulary Engine"
+  version: "1.0.0"
+  log_level: "INFO"
+  data_dir: "./data"
+  cache_enabled: true
+  cache_ttl_seconds: 3600
+
+# Tokenizer configurations per strategy
+tokenizers:
+  bpe:
+    vocab_size: 52000
+    min_frequency: 2
+    special_tokens:
+      - "[PAD]"
+      - "[UNK]"
+      - "[CLS]"
+      - "[SEP]"
+      - "[MASK]"
+      - "[ALERT]"
+      - "[IOC]"
+      - "[CVE]"
+      - "[MITRE]"
+      - "[SEVERITY_CRITICAL]"
+      - "[SEVERITY_HIGH]"
+      - "[SEVERITY_MEDIUM]"
+      - "[SEVERITY_LOW]"
+      - "[SEVERITY_INFO]"
+      - "[AGENT_DETECTION]"
+      - "[AGENT_TRIAGE]"
+      - "[AGENT_THREAT_INTEL]"
+      - "[AGENT_INVESTIGATION]"
+      - "[AGENT_RESPONSE]"
+      - "[AGENT_HUNTING]"
+      - "[AGENT_FORENSICS]"
+      - "[AGENT_COMPLIANCE]"
+      - "[AGENT_ORCHESTRATOR]"
+      - "[CHATBOT]"
+    show_progress: true
+
+  wordpiece:
+    vocab_size: 48000
+    min_frequency: 2
+    limit_alphabet: 1000
+
+  unigram:
+    vocab_size: 50000
+    shrinking_factor: 0.75
+
+# Agent-specific vocabulary profiles
+agents:
+  detection:
+    name: "Detection Agent"
+    vocab_boost_weight: 2.0
+    domains:
+      - "signatures"
+      - "anomaly_detection"
+      - "behavioral_analytics"
+      - "network_traffic"
+      - "endpoint_telemetry"
+      - "log_analysis"
+      - "correlation_rules"
+
+  triage:
+    name: "Triage Agent"
+    vocab_boost_weight: 1.8
+    domains:
+      - "alert_classification"
+      - "severity_scoring"
+      - "false_positive_analysis"
+      - "enrichment"
+      - "prioritization"
+      - "sla_management"
+
+  threat_intel:
+    name: "Threat Intelligence Agent"
+    vocab_boost_weight: 2.0
+    domains:
+      - "ioc_analysis"
+      - "threat_actors"
+      - "campaigns"
+      - "ttp_mapping"
+      - "osint"
+      - "dark_web"
+      - "geopolitical"
+
+  investigation:
+    name: "Investigation Agent"
+    vocab_boost_weight: 1.8
+    domains:
+      - "root_cause_analysis"
+      - "timeline_reconstruction"
+      - "evidence_collection"
+      - "artifact_analysis"
+      - "lateral_movement"
+      - "data_exfiltration"
+
+  response:
+    name: "Response Agent"
+    vocab_boost_weight: 1.5
+    domains:
+      - "containment"
+      - "eradication"
+      - "recovery"
+      - "playbooks"
+      - "soar_integration"
+      - "automated_response"
+
+  hunting:
+    name: "Threat Hunting Agent"
+    vocab_boost_weight: 2.0
+    domains:
+      - "hypothesis_driven"
+      - "proactive_search"
+      - "attack_patterns"
+      - "persistence_mechanisms"
+      - "living_off_the_land"
+      - "advanced_queries"
+
+  forensics:
+    name: "Forensics Agent"
+    vocab_boost_weight: 1.8
+    domains:
+      - "disk_forensics"
+      - "memory_forensics"
+      - "network_forensics"
+      - "malware_analysis"
+      - "chain_of_custody"
+      - "evidence_preservation"
+
+  compliance:
+    name: "Compliance Agent"
+    vocab_boost_weight: 1.5
+    domains:
+      - "regulatory_frameworks"
+      - "audit_controls"
+      - "policy_enforcement"
+      - "risk_assessment"
+      - "reporting"
+      - "data_privacy"
+
+  orchestrator:
+    name: "Orchestrator Agent"
+    vocab_boost_weight: 1.2
+    domains:
+      - "workflow_management"
+      - "agent_coordination"
+      - "task_routing"
+      - "escalation"
+      - "resource_allocation"
+      - "performance_monitoring"
+
+# SOC Chatbot vocabulary
+chatbot:
+  name: "SOC Chatbot"
+  vocab_boost_weight: 1.0
+  domains:
+    - "conversational"
+    - "technical_queries"
+    - "incident_reporting"
+    - "status_updates"
+    - "knowledge_base"
+    - "guided_workflows"
+
+# Corpus generation settings
+corpus:
+  min_sentence_length: 5
+  max_sentence_length: 512
+  deduplication: true
+  lowercase_ratio: 0.3  # 30% lowercase augmentation
+  augmentation:
+    enabled: true
+    synonym_replacement: true
+    abbreviation_expansion: true
+    case_variation: true
+
+# Evaluation settings
+evaluation:
+  coverage_threshold: 0.95
+  oov_rate_threshold: 0.02
+  domain_coverage_min: 0.90
+  benchmark_datasets:
+    - "mitre_attack"
+    - "cve_descriptions"
+    - "soc_alerts"
+    - "incident_reports"
+
+# API settings
+api:
+  host: "0.0.0.0"
+  port: 8600
+  workers: 4
+  cors_origins:
+    - "*"
+  rate_limit:
+    requests_per_minute: 120
+    burst: 20
+
+# Redis cache (optional)
+redis:
+  enabled: false
+  host: "localhost"
+  port: 6379
+  db: 0
+
+# Prometheus metrics
+metrics:
+  enabled: true
+  port: 9600
